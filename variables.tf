@@ -332,6 +332,7 @@ variable "node_pools" {
     os_disk_iops                         = number
     min_nodes                            = number
     max_nodes                            = number
+    availability_zones                   = optional(list(string))
     node_taints                          = list(string)
     node_labels                          = map(string)
     custom_data                          = string

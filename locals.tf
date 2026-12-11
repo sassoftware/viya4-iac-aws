@@ -95,6 +95,16 @@ locals {
   # Certificate authority data for the Kubernetes cluster
   kubeconfig_ca_cert = module.eks.cluster_certificate_authority_data
 
+  # Private subnet IDs grouped by availability zone for per-node-pool placement.
+  private_subnet_ids_by_az = {
+    for availability_zone in distinct(module.vpc.private_subnet_azs) :
+    availability_zone => [
+      for index, subnet_id in module.vpc.private_subnets :
+      subnet_id
+      if module.vpc.private_subnet_azs[index] == availability_zone
+    ]
+  }
+
   # Mapping node_pools to node_groups
   # Default node pool configuration
   default_node_pool = {
@@ -140,7 +150,7 @@ locals {
                   - "--register-with-taints=${join(",", var.default_nodepool_taints)}"
           EOT
         }
-      ], var.default_nodepool_custom_data != "" ? [
+        ], var.default_nodepool_custom_data != "" ? [
         {
           content_type = "text/x-shellscript; charset=\"us-ascii\""
           content      = file(var.default_nodepool_custom_data)
@@ -170,7 +180,7 @@ locals {
   # User-defined node pools configuration
   user_node_pool = {
     for key, np_value in var.node_pools :
-    key => {
+    key => merge({
       name           = key
       instance_types = [np_value.vm_type]
       ami_type       = np_value.cpu_type
@@ -214,7 +224,7 @@ locals {
                   - "--register-with-taints=${join(",", np_value.node_taints)}"
           EOT
         }
-      ], np_value.custom_data != "" ? [
+        ], np_value.custom_data != "" ? [
         {
           content_type = "text/x-shellscript; charset=\"us-ascii\""
           content      = file(np_value.custom_data)
@@ -238,7 +248,12 @@ locals {
       # Node Pool IAM Configuration
       iam_role_use_name_prefix = false
       iam_role_name            = "${var.prefix}-${key}-eks-node-group"
-    }
+      }, np_value.availability_zones != null ? {
+      subnet_ids = distinct(flatten([
+        for availability_zone in np_value.availability_zones :
+        lookup(local.private_subnet_ids_by_az, availability_zone, [])
+      ]))
+    } : {})
   }
 
   # Merging the default_node_pool into the work_groups node pools

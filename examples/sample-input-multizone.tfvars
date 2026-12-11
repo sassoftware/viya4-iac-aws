@@ -39,14 +39,15 @@ storage_type         = "ha"
 ## Cluster Node Pools config
 node_pools = {
   cas = {
-    "vm_type"      = "r6idn.2xlarge"
-    "cpu_type"     = "AL2023_x86_64_STANDARD"
-    "os_disk_type" = "gp3"
-    "os_disk_size" = 200
-    "os_disk_iops" = 0
-    "min_nodes"    = 1
-    "max_nodes"    = 5
-    "node_taints"  = ["workload.sas.com/class=cas:NoSchedule"]
+    "vm_type"            = "r6idn.2xlarge"
+    "cpu_type"           = "AL2023_x86_64_STANDARD"
+    "os_disk_type"       = "gp3"
+    "os_disk_size"       = 200
+    "os_disk_iops"       = 0
+    "min_nodes"          = 1
+    "max_nodes"          = 5
+    "availability_zones" = ["us-east-1a"] # Optional: pin this node pool to specific private subnet AZs.
+    "node_taints"        = ["workload.sas.com/class=cas:NoSchedule"]
     "node_labels" = {
       "workload.sas.com/class" = "cas"
     }
