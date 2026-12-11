@@ -412,6 +412,14 @@ variable "node_pools" {
       "metadata_http_put_response_hop_limit" = 1
     }
   }
+
+  validation {
+    condition = alltrue([
+      for node_pool in values(var.node_pools) :
+      node_pool.availability_zones == null ? true : length(node_pool.availability_zones) > 0
+    ])
+    error_message = "node_pools.<name>.availability_zones must be omitted (null) or contain at least one availability zone."
+  }
 }
 
 # Networking

@@ -363,7 +363,7 @@ Additional node pools can be created separately from the default node pool. This
 | os_disk_iops | Amount of provisioned [IOPS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-io-characteristics.html) | number | | For `io1`, you MUST set the value to your desired IOPS value. Reference [Amazon EBS volume types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volume-types.html) for details on values based on the `os_disk_type` selected.|
 | min_nodes | Minimum number of nodes in the node pool | number | | The value must be between `min_nodes` and `max_nodes`. |
 | max_nodes | Maximum number of nodes in the node pool | number | | The value must be between `min_nodes` and `max_nodes`. |
-| availability_zones | Restrict this node pool to private subnets in the listed AZs | list of strings | unset | Optional. When unset, the node pool uses all private subnets. Example: `["us-east-1a"]`. |
+| availability_zones | Restrict this node pool to private subnets in the listed AZs | list of strings | unset | Optional. When unset, the node pool uses all private subnets. Each value must be an AZ name (not a zone ID) that has at least one private subnet. Example: `["us-east-1a"]`. |
 | node_taints | Taints for the node pool VMs | list of strings | | |
 | node_labels | Labels to add to the node pool VMs | map | | On nodes where you want to run SAS Pods, include this label: `"workload.sas.com/node"  = ""`. |
 | custom_data | Additional user data that will be appended to the default user data | string | | The value must be an empty string ("") or the path to a file containing a Bash script snippet that will be executed on the node pool. |
