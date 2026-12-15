@@ -46,7 +46,9 @@ node_pools = {
     "os_disk_iops" = 0
     "min_nodes"    = 1
     "max_nodes"    = 5
-    "node_taints"  = ["workload.sas.com/class=cas:NoSchedule"]
+    # Optional: pin this node pool to a subset of the private subnet AZs, e.g., to keep CAS MPP in one AZ.
+    # "availability_zones" = ["us-east-1a"]
+    "node_taints" = ["workload.sas.com/class=cas:NoSchedule"]
     "node_labels" = {
       "workload.sas.com/class" = "cas"
     }

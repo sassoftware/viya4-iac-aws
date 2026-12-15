@@ -332,6 +332,7 @@ variable "node_pools" {
     os_disk_iops                         = number
     min_nodes                            = number
     max_nodes                            = number
+    availability_zones                   = optional(list(string))
     node_taints                          = list(string)
     node_labels                          = map(string)
     custom_data                          = string
@@ -410,6 +411,14 @@ variable "node_pools" {
       "metadata_http_tokens"                 = "required"
       "metadata_http_put_response_hop_limit" = 1
     }
+  }
+
+  validation {
+    condition = alltrue([
+      for node_pool in values(var.node_pools) :
+      node_pool.availability_zones == null ? true : length(node_pool.availability_zones) > 0
+    ])
+    error_message = "node_pools.<name>.availability_zones must be omitted (null) or contain at least one availability zone."
   }
 }
 

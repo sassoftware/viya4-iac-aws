@@ -239,6 +239,28 @@ output "validate_subnet_azs" {
   }
 }
 
+output "validate_node_pool_availability_zones" {
+  description = "Validation for node_pools availability_zones values."
+  value       = null
+  precondition {
+    condition = alltrue([
+      for _, node_pool in var.node_pools :
+      node_pool.availability_zones == null ? true : alltrue([
+        for availability_zone in node_pool.availability_zones :
+        contains(keys(local.private_subnet_ids_by_az), availability_zone)
+      ])
+    ])
+    error_message = "Each node_pools.<name>.availability_zones entry must map to at least one private subnet AZ. Invalid values: ${join(", ", flatten([
+      for node_pool_name, node_pool in var.node_pools :
+      node_pool.availability_zones == null ? [] : [
+        for availability_zone in node_pool.availability_zones :
+        "${node_pool_name}:${availability_zone}"
+        if !contains(keys(local.private_subnet_ids_by_az), availability_zone)
+      ]
+    ]))}"
+  }
+}
+
 output "enable_ipv6" {
   description = "Flag to enable IPv6 networking."
   value       = var.enable_ipv6
